@@ -1,0 +1,78 @@
+graph TB
+    %% Actores principales
+    subgraph "USUARIOS FINALES"
+        CLIENT[👤 Cliente<br/>Persona interesada en<br/>adquirir muebles]
+        ADMIN[👨‍💼 Administrador<br/>Encargado de registrar<br/>información del pedido]
+        DESIGNER[👨‍🎨 Diseñador<br/>Diseña planos según<br/>requerimientos del contrato]
+    end
+
+    %% Canales de comunicación
+    subgraph "CANALES DE COMUNICACIÓN"
+        WHATSAPP[📱 WhatsApp<br/>Canal principal de<br/>comunicación cliente-admin]
+        EMAIL[📧 Email<br/>Envío de detalles<br/>del proyecto]
+    end
+
+    %% Sistemas de gestión de información
+    subgraph "SISTEMAS DE GESTIÓN"
+        subgraph "Base de Datos Corporativa"
+            EXCEL_DB[📊 Excel Database <br/>• Repositorio información órdenes<br/>• Consulta de materiales<br/>• Gestión de inventario<br/>• Control de pedidos]
+        end
+        
+        subgraph "Sistema de Diseño"
+            CAD_SYSTEM[📐 AutoCAD & SketchUp<br/>Software de Diseño<br/>• Programas base construcción<br/>• Planos y modelamiento<br/>• Especificaciones técnicas<br/>• Visualización 3D]
+        end
+    end
+
+    %% Procesos de producción
+    subgraph "ÁREA DE PRODUCCIÓN"
+        WORKSHOP[🔨 Producción/Taller<br/>Proceso en papel<br/>• Fabricación manual<br/>• Control de calidad<br/>• Ensamblaje<br/>• Acabados]
+    end
+
+    %% Flujo principal de comunicación
+    CLIENT -->|Solicitud de cotización| WHATSAPP
+    WHATSAPP -->|Comunicación directa| ADMIN
+    
+    %% Flujo de gestión de datos
+    ADMIN -->|Actualización de Datos| EXCEL_DB
+    ADMIN -->|Mail con Detalles| EMAIL
+    EMAIL -->|Especificaciones técnicas| DESIGNER
+    
+    %% Flujo de diseño
+    EXCEL_DB -->|Genera Información de pedido| CAD_SYSTEM
+    DESIGNER -->|Planos Digitales| CAD_SYSTEM
+    
+    %% Flujo hacia producción
+    CAD_SYSTEM -->|Planos y especificaciones| WORKSHOP
+    WORKSHOP -->|Producto terminado| CLIENT
+    
+    %% Sistema integrado (contenedor lógico)
+    EXCEL_DB -.->|Sistema Integrado| CAD_SYSTEM
+    
+    subgraph "INTERNET SYSTEM"
+        CONNECTIVITY[🌐 Conectividad<br/>• WhatsApp Web/Mobile<br/>• Email Services<br/>• Cloud Storage<br/>• Software Licensing]
+    end
+    
+    %% Conexiones a servicios externos
+    WHATSAPP --> CONNECTIVITY
+    EMAIL --> CONNECTIVITY
+    CAD_SYSTEM --> CONNECTIVITY
+    EXCEL_DB -.-> CONNECTIVITY
+
+    %% Flujos de información adicionales
+    EXCEL_DB -.->|Consulta materiales| ADMIN
+    CAD_SYSTEM -.->|Backup y versionado| CONNECTIVITY
+    
+    %% Estilos por tipo
+    classDef userStyle fill:#1e3a8a,color:#ffffff,stroke:#1e40af,stroke-width:3px
+    classDef commStyle fill:#0891b2,color:#ffffff,stroke:#0e7490,stroke-width:2px
+    classDef dataStyle fill:#3b82f6,color:#ffffff,stroke:#2563eb,stroke-width:2px
+    classDef designStyle fill:#3b82f6,color:#ffffff,stroke:#2563eb,stroke-width:2px
+    classDef prodStyle fill:#facc15,color:#000000,stroke:#eab308,stroke-width:2px
+    classDef infraStyle fill:#64748b,color:#ffffff,stroke:#475569,stroke-width:2px
+
+    class CLIENT,ADMIN,DESIGNER userStyle
+    class WHATSAPP,EMAIL commStyle
+    class EXCEL_DB dataStyle
+    class CAD_SYSTEM designStyle
+    class WORKSHOP prodStyle
+    class CONNECTIVITY infraStyle

@@ -1,0 +1,118 @@
+graph TB
+    %% Capa de Presentación
+    subgraph "CAPA DE PRESENTACIÓN"
+        APP[📱 App Móvil<br/>Mensajeros]
+        WEB[🌐 Portal Web<br/>Clientes]
+        ADMIN[🏢 Panel Admin<br/>Operaciones]
+    end
+
+    %% Capa de Edge/CDN
+    subgraph "CAPA DE EDGE"
+        CDN[🌐 CDN<br/>CloudFront]
+        EDGE[⚡ Edge Computing<br/>Caché Geográfico]
+    end
+
+    %% Capa de Gateway
+    subgraph "CAPA DE API GATEWAY"
+        GATEWAY[🚪 API Gateway<br/>Kong/AWS API GW<br/>• Rate Limiting<br/>• Authentication<br/>• Routing<br/>• SSL Termination]
+    end
+
+    %% Capa de Balanceadores
+    subgraph "CAPA DE BALANCEADORES"
+        LB[⚖️ Load Balancer<br/>HAProxy/NGINX<br/>• Round Robin<br/>• Health Checks<br/>• SSL Offloading]
+    end
+
+    %% Capa de Servicios
+    subgraph "CAPA DE SERVICIOS DE APLICACIÓN"
+        subgraph "Microservicios Core"
+            MS_PACKAGES[📦 Gestión de Paquetes<br/>• Creación envíos<br/>• Estados de paquetes<br/>• Validaciones]
+            MS_ROUTES[🗺️ Rutas & Tracking<br/>• Algoritmos de ruteo<br/>• Tracking tiempo real<br/>• Optimización GPS]
+            MS_NOTIFY[🔔 Notificaciones<br/>• Push notifications<br/>• SMS/Email<br/>• Webhooks]
+        end
+        
+        subgraph "Microservicios Soporte"
+            MS_AUTH[🔐 Autenticación<br/>• JWT tokens<br/>• OAuth2<br/>• RBAC]
+            MS_PAYMENTS[💳 Pagos<br/>• Stripe/PayPal<br/>• Facturación<br/>• Conciliación]
+            MS_ANALYTICS[📊 Analytics<br/>• Métricas negocio<br/>• Reportes<br/>• KPIs]
+        end
+    end
+
+    %% Capa de Integración
+    subgraph "CAPA DE INTEGRACIÓN"
+        MSG_QUEUE[📨 Message Queue<br/>RabbitMQ/Apache Kafka<br/>• Event Streaming<br/>• Async Processing]
+        SERVICE_MESH[🕸️ Service Mesh<br/>Istio<br/>• Service Discovery<br/>• Load Balancing<br/>• Security]
+    end
+
+    %% Capa de Datos
+    subgraph "CAPA DE DATOS"
+        subgraph "Bases de Datos Transaccionales"
+            DB_MAIN[(🗄️ Base de Datos Principal<br/>PostgreSQL<br/>• Datos transaccionales<br/>• ACID compliance)]
+            DB_REPLICA[(🔄 Réplicas de Lectura<br/>PostgreSQL<br/>• Read scaling<br/>• Disaster recovery)]
+        end
+    end
+
+    %% Capa de Monitoreo
+    subgraph "CAPA DE MONITOREO Y OBSERVABILIDAD"
+        METRICS[📊 Métricas<br/>Prometheus<br/>• System metrics<br/>• Business metrics]
+        LOGS[📝 Logs<br/>ELK Stack<br/>• Centralized logging<br/>• Log analysis]
+        ALERTS[🚨 Alertas<br/>AlertManager<br/>• Incident management<br/>• Notifications]
+    end
+
+    %% Conexiones principales
+    APP --> CDN
+    WEB --> CDN
+    ADMIN --> CDN
+    
+    CDN --> EDGE
+    EDGE --> GATEWAY   
+    GATEWAY --> LB
+    LB --> MS_ROUTES
+    LB --> MS_PAYMENTS
+
+
+    %% Conexiones a capa de integración
+    MS_PACKAGES --> MSG_QUEUE
+    MS_ROUTES --> MSG_QUEUE
+    
+    MSG_QUEUE--> SERVICE_MESH
+
+
+    MS_AUTH --> SERVICE_MESH
+    MS_PAYMENTS --> SERVICE_MESH
+    
+
+    %% Conexiones a datos
+    
+    MS_PAYMENTS --> DB_MAIN
+    DB_MAIN --> DB_REPLICA
+    
+
+    %% Conexiones de monitoreo
+    METRICS -.->|Monitor| MS_PACKAGES
+    METRICS -.->|Monitor| MS_NOTIFY
+    METRICS -.->|Monitor| MS_ANALYTICS
+    
+    LOGS -.->|Collect| DB_MAIN
+    
+    
+    ALERTS --> METRICS
+
+    %% Estilos por capa
+    classDef presentationLayer fill:#e1f5fe,stroke:#01579b,stroke-width:3px
+    classDef edgeLayer fill:#f3e5f5,stroke:#4a148c,stroke-width:3px
+    classDef gatewayLayer fill:#fff3e0,stroke:#e65100,stroke-width:3px
+    classDef loadBalancerLayer fill:#e8f5e8,stroke:#2e7d32,stroke-width:3px
+    classDef serviceLayer fill:#fff8e1,stroke:#f57f17,stroke-width:3px
+    classDef integrationLayer fill:#fce4ec,stroke:#c2185b,stroke-width:3px
+    classDef dataLayer fill:#e8eaf6,stroke:#3f51b5,stroke-width:3px
+    classDef monitoringLayer fill:#f1f8e9,stroke:#558b2f,stroke-width:3px
+
+    class APP,WEB,ADMIN presentationLayer
+    class CDN,EDGE edgeLayer
+    class GATEWAY gatewayLayer
+    class LB loadBalancerLayer
+    class MS_PACKAGES,MS_ROUTES,MS_NOTIFY,MS_AUTH,MS_PAYMENTS,MS_ANALYTICS serviceLayer
+    class MSG_QUEUE,SERVICE_MESH integrationLayer
+    class DB_MAIN,DB_REPLICA,DB_ROUTES,CACHE_REDIS,DW,STORAGE dataLayer
+    class METRICS,LOGS,TRACING,ALERTS monitoringLayer
+    
